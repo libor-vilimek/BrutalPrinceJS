@@ -2,12 +2,14 @@
 
 const { createApp } = require("./app");
 const { createEventStore } = require("./store");
+const { scheduleDailyStatistics } = require("./statistics-scheduler");
 const { createHash } = require("node:crypto");
 const { readdirSync, readFileSync } = require("node:fs");
 const path = require("node:path");
 
+const uri = process.env.mongoconnectionurl || process.env.MONGODB_URI;
 const store = createEventStore({
-  uri: process.env.mongoconnectionurl || process.env.MONGODB_URI,
+  uri,
   database: process.env.MONGODB_DATABASE || "brutalprince",
   cacheHistory: true
 });
@@ -33,15 +35,20 @@ if (process.env.DYNO) {
 const server = app.listen(Number(process.env.PORT) || 8080);
 server.requestTimeout = 15000;
 server.headersTimeout = 10000;
-server.once("listening", () =>
-  process.stdout.write(`Brutal Prince game and statistics API: http://localhost:${server.address().port}\n`)
-);
+let stopScheduler;
+server.once("listening", () => {
+  process.stdout.write(`Brutal Prince game and statistics API: http://localhost:${server.address().port}\n`);
+  if (uri) {
+    stopScheduler = scheduleDailyStatistics(store);
+  }
+});
 server.on("error", () => {
   process.stderr.write("Could not start the web server.\n");
   process.exitCode = 1;
 });
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, () => {
+    stopScheduler?.();
     server.close(() =>
       store
         .close()

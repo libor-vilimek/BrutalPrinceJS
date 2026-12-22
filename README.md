@@ -124,8 +124,9 @@ Reset fills only `testbrutalprince.test_dashboard_events` with random observatio
 including on Heroku: open `/statistics` on the deployed game. See [preview details](docs/statistics.md#statistics-page-and-local-preview).
 
 The level table combines all revisions of each level. The dashboard also reads complete UTC days from the
-[daily archive](docs/statistics.md#archive-completed-days). Set `STATISTICS_DAILY_TOKEN` to enable the protected job.
-Choose **All time** to view the full retained history.
+[daily archive](docs/statistics.md#archive-completed-days). With MongoDB configured, the web server checks at startup
+and every hour. It archives eligible days when the last successful run is more than 24 hours old, or on first use.
+Set `STATISTICS_DAILY_TOKEN` for optional manual runs and status checks. Choose **All time** to view the full retained history.
 
 Prince deaths and enemy kills have separate daily charts. Alongside the two absolute danger rankings, two more show
 deaths per 100 unique clients who started each level and map revision. Select a guard, dangerous place or recent death

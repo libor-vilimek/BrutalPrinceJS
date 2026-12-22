@@ -8,7 +8,8 @@ with MongoDB through the official driver and direct queries. The browser sends c
 Set Heroku's **`mongoconnectionurl`** to the complete connection string. `MONGODB_URI` is a fallback.
 `MONGODB_DATABASE` defaults to `brutalprince`, with collection `brutalprince`; `PORT` defaults to 8080.
 Optionally set `PUBLIC_ORIGIN` to the canonical origin without a trailing slash. Heroku proxy headers are trusted
-only when `DYNO` is set, with one forwarding hop. Database pooling and index initialization are lazy.
+only when `DYNO` is set, with one forwarding hop. The first archive check initializes the database connection and indexes
+in the background when a connection string is configured.
 
 Locally, copy `.env.example` to ignored **`.env`**, put the actual credentials only there, and run `npm run start:local`.
 URI-encode passwords in connection strings. Never put credentials in `.env.example`, command history, screenshots or
@@ -115,7 +116,13 @@ or user-agent strings are stored. Host access logs are separate. These observati
 
 ## Archive completed days
 
-Set **`STATISTICS_DAILY_TOKEN`** to a strong secret in the server environment. After deploying, start the job with
+With MongoDB configured, the web server checks the archive at startup and once an hour while running.
+It reads the existing `job` document in `brutalprince_daily`. The first check starts a run if there is no history.
+After a successful run, the next run starts at the first check **more than 24 hours** after `finishedAt`.
+This includes manual runs and runs with no eligible days. A failed or interrupted run is retried at the next check
+once its database lease expires. The schedule needs no external cron service or API token.
+
+For manual control, set **`STATISTICS_DAILY_TOKEN`** to a strong secret in the server environment. Force a run with
 `POST /api/admin/statistics/daily` and an `Authorization: Bearer <token>` header. It returns `202` immediately or
 `409` when another run holds the database lease. Use `GET` on the same route with the same header to see the
 status, current day and number of days processed. The route is disabled when the token is unset.
@@ -133,11 +140,11 @@ snapshot and reads the completed archive in preference to any source documents a
 keeps using the original server receipt times. Cleanup waits for any recently received source documents to age out of
 the 180-second live window.
 
-If the process restarts, call `POST` again after the lease expires (at most two minutes after its last renewal).
+To resume sooner after a restart, call `POST` after the lease expires (at most two minutes after its last renewal).
 A new run picks up unfinished days, including days whose reports were saved before cleanup. A failed day can be retried
 with the same call. If a day's complete report exceeds MongoDB's [16 MiB BSON document limit](https://www.mongodb.com/docs/manual/reference/limits/),
 the job reports `day_too_large` and leaves its source records in place subject to the original TTL. Days already
-archived remain available after 90 days through **All time** and **Single day**. No automatic schedule is installed.
+archived remain available after 90 days through **All time** and **Single day**.
 
 ## Statistics page and local preview
 

@@ -7,6 +7,7 @@ const { setTimeout: wait } = require("node:timers/promises");
 const { test } = require("node:test");
 const { MongoClient, BSON } = require("mongodb");
 const { createEventStore } = require("../server/store");
+const { archiveIfDue } = require("../server/statistics-scheduler");
 const { createApp } = require("../server/app");
 const { fixture } = require("./statistics-fixture");
 const { StatisticsSummary } = require("../src/StatisticsSummary");
@@ -824,8 +825,9 @@ test(
       await events.insertOne(restored[0]);
       assert.deepEqual(await report(filters[0]), expected[0]);
       assert.equal((await store.writeSummaries(clientId, [levels[0]]))[0].reason, "day_archived");
-      assert(await store.startDailyStatistics());
+      assert(await archiveIfDue(store), "the scheduler retries a failed job");
       assert.equal((await finish()).status, "completed");
+      assert.equal(await archiveIfDue(store), false, "the scheduler skips a recently completed job");
       assert.equal(await daily.countDocuments({ format: 1 }), 2);
       assert.equal(await daily.countDocuments({ expiresAt: { $exists: true } }), 0);
       assert.equal(await events.countDocuments(), 1, "keep yesterday writable");

@@ -296,6 +296,8 @@ Implementační rozhodnutí pro menu: bez zobrazeného dotykového panelu trvá 
 
 - **STATS-19:** Volba All time zobrazuje ve statistikách všechny dochované dny z archivu i dosud nezpracovaná data. Platí ostatní filtry, deduplikace klientů a nezávislý živý počet. Graf začíná prvním dnem s odpovídajícími daty. Implementační rozhodnutí: server sdílí probíhající výpočty pro stejný výběr a hotové historické výsledky uchovává nejvýše deset sekund. Živý počet načte při každém požadavku.
 
+- **STATS-20:** Server každou hodinu kontroluje denní archivaci podle STATS-18. Pokud od posledního úspěšného dokončení uplynulo více než 24 hodin, automaticky ji spustí. Ruční spuštění zůstává dostupné. Implementační rozhodnutí: webový server s nastaveným připojením k MongoDB provede kontrolu také při startu. Využívá stav a čas `finishedAt` ze stávajícího dokumentu `job` v kolekci denního archivu. Počítá se i ruční běh a úspěšné dokončení bez dat. Při prvním spuštění nebo po selhání či přerušení se úloha spustí při nejbližší kontrole s volným databázovým zámkem. Token vyžaduje jen ruční API.
+
 ## Nahrazená rozhodnutí
 
 Tento přehled brání návratu ke starším požadavkům. Nejde o aktivní alternativy.
