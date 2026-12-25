@@ -78,6 +78,15 @@ PrinceJS.GameMenu = function (game) {
     </section>`;
   document.body.append(this.corner, this.root);
   this.panel = this.root.querySelector("section");
+  const links = document.querySelector(".game-links");
+  if (links) {
+    this.panel.querySelector(".menu-settings").append(links.cloneNode(true));
+    links.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.stopPropagation();
+      }
+    });
+  }
   this.corner.addEventListener("pointermove", () => this.reveal());
   this.corner.addEventListener("pointerdown", () => this.reveal());
   this.toggle.addEventListener("click", () => (this.isOpen ? this.close() : this.open()));
@@ -240,7 +249,7 @@ PrinceJS.GameMenu.prototype = {
     event.stopImmediatePropagation();
     if (event.key === "Tab") {
       event.preventDefault();
-      const focusable = Array.from(this.panel.querySelectorAll("button, input")).filter(
+      const focusable = Array.from(this.panel.querySelectorAll("button, input, a[href]")).filter(
         (node) => !node.disabled && node.getClientRects().length
       );
       const index = focusable.indexOf(document.activeElement);

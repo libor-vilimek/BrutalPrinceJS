@@ -247,6 +247,7 @@ Implementační rozhodnutí: samostatná sekvence nahrazuje původní objetí ve
 - **VIEW-02:** Titulek karty prohlížeče zní přesně `Brutal Pince of Persia`.
 - **VIEW-03:** Celá hra včetně HUD se vejde na mobilní web v orientaci na výšku i na šířku. Na šířku hra využívá celou dostupnou plochu bez místa vyhrazeného pro ovládání; dotykový panel ji překrývá vlevo dole. Na výšku zůstává panel pod obrazem a nezakrývá jej. Hra zachovává proporce a neořezává obraz.
 - **VIEW-04:** V úvodní sekvenci je nad původním nápisem „Prince of Persia“ velké červené slovo „Brutal“, ze kterého stékají pramínky krve.
+- **VIEW-05:** HTML stránky hry odkazuje na [komunitu na Discordu](https://discord.gg/PAgrnZqmA) a [hru na GitHubu](https://github.com/libor-vilimek/BrutalPrinceJS). Implementační rozhodnutí: odkazy se otevírají v nové kartě. Jsou pod hrou, na dotykových zařízeních na šířku a v nízkých oknech jsou v nastavení, aby zůstalo místo pro hru.
 - **MENU-01:** Malá ikona menu vpravo nahoře je stále viditelná, pokud je zobrazené dotykové ovládání. Jinak se ukáže na začátku levelu a poté při přiblížení myši nebo kliknutí či dotyku v tomto rohu.
 - **AUDIO-01:** Nastavení poskytuje samostatnou hlasitost zvukových efektů a hudby včetně možnosti ztlumení každé kategorie.
 
