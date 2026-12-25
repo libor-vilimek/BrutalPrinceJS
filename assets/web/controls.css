@@ -136,6 +136,7 @@
 }
 
 .game-menu button:focus-visible,
+.menu-links a:focus-visible,
 .game-menu input:focus-visible,
 .menu-toggle:focus-visible,
 .touch-controls button:focus-visible {
@@ -161,6 +162,23 @@
 
 .menu-description {
   margin: 18px 0 24px;
+}
+
+.menu-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-size: 13px;
+}
+
+.menu-links a {
+  padding: 6px 0;
+  color: #efc58e;
+  text-underline-offset: 3px;
+}
+
+.menu-links a:hover {
+  color: #fff;
 }
 
 .menu-audio {

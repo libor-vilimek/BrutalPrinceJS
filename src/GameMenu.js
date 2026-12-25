@@ -20,6 +20,10 @@ PrinceJS.GameMenu = function (game) {
       </header>
       <div class="menu-settings">
         <p class="menu-description">Make yourself at home. The world can wait.</p>
+        <nav class="menu-links" aria-label="Brutal Prince community and source code">
+          <a href="https://discord.gg/PAgrnZqmA" target="_blank" rel="noopener noreferrer">Join the community on Discord</a>
+          <a href="https://github.com/libor-vilimek/BrutalPrinceJS" target="_blank" rel="noopener noreferrer">View the game on GitHub</a>
+        </nav>
         ${["sound", "music"]
           .map(
             (channel) => `
@@ -78,15 +82,6 @@ PrinceJS.GameMenu = function (game) {
     </section>`;
   document.body.append(this.corner, this.root);
   this.panel = this.root.querySelector("section");
-  const links = document.querySelector(".game-links");
-  if (links) {
-    this.panel.querySelector(".menu-settings").append(links.cloneNode(true));
-    links.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        event.stopPropagation();
-      }
-    });
-  }
   this.corner.addEventListener("pointermove", () => this.reveal());
   this.corner.addEventListener("pointerdown", () => this.reveal());
   this.toggle.addEventListener("click", () => (this.isOpen ? this.close() : this.open()));
